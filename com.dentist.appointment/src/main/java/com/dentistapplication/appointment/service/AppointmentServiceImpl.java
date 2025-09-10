@@ -2,6 +2,8 @@ package com.dentistapplication.appointment.service;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.ResourceAccessException;
 
@@ -19,10 +21,14 @@ import lombok.RequiredArgsConstructor;
 public class AppointmentServiceImpl implements AppointmentService {
 
 	private final AppointmentRepository appointmentRepository;
+	
+	private final Logger logger = LoggerFactory.getLogger(AppointmentServiceImpl.class);
+	
 
 	@Override
 	public AppointmentResponse createAppointment(AppointmentRequest appointmentRequest) {
-
+		  logger.info("Creating appointment for patientId={}", appointmentRequest.patientId());
+		  
 		Appointment appointmentEntity = AppointmentMapper.toEntity(appointmentRequest);
 
 		Appointment appointSaved = appointmentRepository.save(appointmentEntity);
@@ -41,11 +47,12 @@ public class AppointmentServiceImpl implements AppointmentService {
 	}
 
 	@Override
-	public void deleteAppointment(Long id) {
-		if (!appointmentRepository.existsById(id)) {
-			throw new ResourceNotFoundException("Appointment not found: " + id);
+	public String deleteAppointment(Long patientId) {
+		if (!appointmentRepository.existsById(patientId)) {
+			throw new ResourceNotFoundException("Appointment not found: " + patientId);
 		}
-		appointmentRepository.deleteById(id);
+		appointmentRepository.deleteById(patientId);
+		return "Patient details deleted succesfully...";
 	}
 
 	@Override

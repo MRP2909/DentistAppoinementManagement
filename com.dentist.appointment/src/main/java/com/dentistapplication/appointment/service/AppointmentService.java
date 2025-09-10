@@ -17,6 +17,6 @@ public interface AppointmentService {
 	List<AppointmentResponse> getAppointmentsByPatient(Long patientId);
 	
 
-	void deleteAppointment(Long id);
+	String deleteAppointment(Long patientId);
 
 }

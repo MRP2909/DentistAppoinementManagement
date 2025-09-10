@@ -35,23 +35,23 @@ public class Appointment {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id; // primary key 
 	
-	@NotNull
+	@NotNull(message= "patient id cannot be null. enter your id here.")
 	private Long patientId; // foreign key
 	
-	@NotNull
+	@NotNull (message="name cannot be null. please enter your full name.")
 	private String name;
 	
 	@Min(2)
-	@Max(120)
+	@Max(120) 
 	private int age;
 	
-	@FutureOrPresent
+	@FutureOrPresent (message="Enter Either today or Future date.")
 	private LocalDateTime appointmentDate ;
 	
 	@NotBlank
 	private String address;
 	
-	@NotBlank
+	@NotBlank (message="please enter your contact. it will easy to reach out")
 	private String contact ;
 	
 
