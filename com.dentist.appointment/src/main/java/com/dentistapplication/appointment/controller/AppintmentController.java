@@ -25,7 +25,7 @@ public class AppintmentController {
 
 	private final AppointmentService appointmentService;
 
-	// TODO : not able to add the data
+	//Working
 	@PostMapping("/createAppointment")
 	public ResponseEntity<AppointmentResponse> createAppointment(
 			@Valid @RequestBody AppointmentRequest appointmentRequest) {
@@ -39,7 +39,7 @@ public class AppintmentController {
 		return ResponseEntity.ok(appointmentService.getAppointmentById(id));
 	}
 
-	// TODO : Not working reply is getting blank
+	// working
 	@GetMapping("/patient/{patientId}")
 	public ResponseEntity<List<AppointmentResponse>> getByPatient(@PathVariable Long patientId) {
 		return ResponseEntity.ok(appointmentService.getAppointmentsByPatient(patientId));
