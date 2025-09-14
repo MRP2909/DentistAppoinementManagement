@@ -1,9 +1,13 @@
 package com.dentistapplication.appointment.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
+import org.apache.coyote.BadRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.ResourceAccessException;
 
@@ -14,26 +18,34 @@ import com.dentistapplication.appointment.exception.ResourceNotFoundException;
 import com.dentistapplication.appointment.mapper.AppointmentMapper;
 import com.dentistapplication.appointment.repository.AppointmentRepository;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class AppointmentServiceImpl implements AppointmentService {
 
 	private final AppointmentRepository appointmentRepository;
-	
+	private final AppointmentMapper appointmentMapper;
+
 	private final Logger logger = LoggerFactory.getLogger(AppointmentServiceImpl.class);
-	
 
 	@Override
-	public AppointmentResponse createAppointment(AppointmentRequest appointmentRequest) {
-		  logger.info("Creating appointment for patientId={}", appointmentRequest.patientId());
-		  
-		Appointment appointmentEntity = AppointmentMapper.toEntity(appointmentRequest);
+	public AppointmentResponse createAppointment(AppointmentRequest appointmentRequest) throws BadRequestException {
+		logger.info("Creating appointment for patientId={}", appointmentRequest.patientId());
 
-		Appointment appointSaved = appointmentRepository.save(appointmentEntity);
-		return AppointmentMapper.toResponse(appointSaved);
+		// Check if patient already has an appointment
+		boolean appointmentExist = appointmentRepository.existsByPatientId(appointmentRequest.patientId());
 
+		if (appointmentExist) {
+			throw new BadRequestException("You already have an active appointment booked.");
+		}
+		// Map DTO -> Entity
+		Appointment appointment = appointmentMapper.toEntity(appointmentRequest);
+
+		Appointment savedAppointment = appointmentRepository.save(appointment);
+		return appointmentMapper.toResponse(savedAppointment);
 	}
 
 	@Override
@@ -56,11 +68,6 @@ public class AppointmentServiceImpl implements AppointmentService {
 	}
 
 	@Override
-	public List<AppointmentResponse> getAllAppointments() {
-		return appointmentRepository.findAll().stream().map(AppointmentMapper::toResponse).toList();
-	}
-
-	@Override
 	public AppointmentResponse updateAppointDetails(Long id, AppointmentRequest appointmentRequest) {
 		Appointment appointmentEntity = appointmentRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Appointment not found: " + id));
@@ -75,6 +82,19 @@ public class AppointmentServiceImpl implements AppointmentService {
 	@Override
 	public List<AppointmentResponse> getAppointmentsByPatient(Long patientId) {
 		return appointmentRepository.findByPatientId(patientId).stream().map(AppointmentMapper::toResponse).toList();
+	}
+
+	@Override
+	public Page<AppointmentResponse> getAllAppointments(Pageable pageable) {
+		Page<Appointment> page = appointmentRepository.findAll(pageable);
+		return page.map(appointment -> AppointmentMapper.toResponse(appointment));
+	}
+
+	@Override
+	public List<AppointmentResponse> getAppointmentsBetweenDates(LocalDateTime startDate, LocalDateTime endDate) {
+
+		return appointmentRepository.findByAppointmentDateBetween(startDate, endDate).stream()
+				.map(AppointmentMapper::toResponse).toList();
 	}
 
 }

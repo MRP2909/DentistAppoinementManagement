@@ -1,11 +1,11 @@
 package com.dentistapplication.appointment.Entity;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Date;
 
-import org.hibernate.annotations.Generated;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -14,8 +14,6 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -28,31 +26,36 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table(name="AppointmentList")
+@Table(name = "AppointmentList")
 public class Appointment {
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id; // primary key 
-	
-	@NotNull(message= "patient id cannot be null. enter your id here.")
+	private Long id; // primary key
+
+	@Column(nullable = false)
 	private Long patientId; // foreign key
-	
-	@NotNull (message="name cannot be null. please enter your full name.")
+
+	@Column(nullable = false)
 	private String name;
-	
+
 	@Min(2)
-	@Max(120) 
+	@Max(120)
 	private int age;
-	
-	@FutureOrPresent (message="Enter Either today or Future date.")
-	private LocalDateTime appointmentDate ;
-	
-	@NotBlank
+
+	@FutureOrPresent(message = "Enter Either today or Future date.")
+	private LocalDateTime appointmentDate;
+
+	@Column(nullable = false)
 	private String address;
-	
-	@NotBlank (message="please enter your contact. it will easy to reach out")
-	private String contact ;
-	
+
+	@Column(nullable = false)
+	private String contact;
+
+	@CreationTimestamp
+	private LocalDateTime createdAt;
+
+	@UpdateTimestamp
+	private LocalDateTime updatedAt;
 
 }
